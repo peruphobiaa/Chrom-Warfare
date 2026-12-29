@@ -38,7 +38,6 @@ public final class WeaponRegistry {
             try {
                 WeaponDefinition def = parse(YamlConfiguration.loadConfiguration(f));
                 weapons.put(def.getId(), def);
-                Bukkit.getConsoleMessageConsumer(); // no-op guard
                 plugin.getLogger().info("[ChromWarfare] Arma cargada: " + def.getId()
                         + " (model=" + def.getItemModel() + ", base=" + def.getBaseMaterial() + ")");
             } catch (Exception ex) {

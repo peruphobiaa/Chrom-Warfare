@@ -40,7 +40,7 @@ public final class AnimationManager {
     /** Sesion de animacion viva de un jugador+arma. */
     public static final class Session {
         public final Player player;
-        public final WeaponDefinition def;
+        public WeaponDefinition def;     // puede reasignarse en beginUse (arma actual en mano)
         public WeaponState state = WeaponState.IDLE;
         public long useStartMs;          // cuando el cliente entro en uso
         public long lastProgressMs;      // ultimo progreso "consumido"

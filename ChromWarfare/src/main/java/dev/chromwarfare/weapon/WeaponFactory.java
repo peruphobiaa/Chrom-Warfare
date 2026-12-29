@@ -45,9 +45,10 @@ public final class WeaponFactory {
         stack.setData(DataComponentTypes.CUSTOM_NAME,
                 Component.text(org.bukkit.ChatColor.translateAlternateColorCodes('&', def.getDisplayName())));
         // Ocultar el tooltip de duracion/dano del crossbow vanilla para aspecto limpio.
+        // Nota: en esta API el builder usa hiddenComponents(Set<DataComponentType>).
         stack.setData(DataComponentTypes.TOOLTIP_DISPLAY,
                 io.papermc.paper.datacomponent.item.TooltipDisplay.tooltipDisplay()
-                        .hideTooltipComponents(java.util.Set.of(DataComponentTypes.DAMAGE))
+                        .hiddenComponents(java.util.Set.<io.papermc.paper.datacomponent.DataComponentType>of(DataComponentTypes.DAMAGE))
                         .build());
         stack.setAmount(1);
         writeIds(stack, def);
@@ -56,14 +57,17 @@ public final class WeaponFactory {
 
     /** Escribe identificadores propios en el PDC (independiente del material). */
     public void writeIds(ItemStack stack, WeaponDefinition def) {
-        var pdc = stack.getPersistentDataContainer();
-        pdc.set(pdcWeapon(), PersistentDataType.STRING, def.getId());
-        if (!pdc.has(pdcAmmo(), PersistentDataType.INTEGER)) {
-            pdc.set(pdcAmmo(), PersistentDataType.INTEGER, def.getMagazineSize());
-        }
-        if (!pdc.has(pdcReserve(), PersistentDataType.INTEGER)) {
-            pdc.set(pdcReserve(), PersistentDataType.INTEGER, def.getReserveDefault());
-        }
+        // ItemStack#getPersistentDataContainer() devuelve una vista de solo lectura;
+        // la escritura se hace via editPersistentDataContainer(Consumer<PersistentDataContainer>).
+        stack.editPersistentDataContainer(pdc -> {
+            pdc.set(pdcWeapon(), PersistentDataType.STRING, def.getId());
+            if (!pdc.has(pdcAmmo(), PersistentDataType.INTEGER)) {
+                pdc.set(pdcAmmo(), PersistentDataType.INTEGER, def.getMagazineSize());
+            }
+            if (!pdc.has(pdcReserve(), PersistentDataType.INTEGER)) {
+                pdc.set(pdcReserve(), PersistentDataType.INTEGER, def.getReserveDefault());
+            }
+        });
     }
 
     /** Marca visualmente el arma como "cargada" (dispara ak47_charged.json via charge_type). */
@@ -96,7 +100,8 @@ public final class WeaponFactory {
     }
 
     public void setAmmo(ItemStack stack, int value) {
-        stack.getPersistentDataContainer().set(pdcAmmo(), PersistentDataType.INTEGER, Math.max(0, value));
+        final int v = Math.max(0, value);
+        stack.editPersistentDataContainer(pdc -> pdc.set(pdcAmmo(), PersistentDataType.INTEGER, v));
     }
 
     public int getReserve(ItemStack stack) {
@@ -105,6 +110,7 @@ public final class WeaponFactory {
     }
 
     public void setReserve(ItemStack stack, int value) {
-        stack.getPersistentDataContainer().set(pdcReserve(), PersistentDataType.INTEGER, Math.max(0, value));
+        final int v = Math.max(0, value);
+        stack.editPersistentDataContainer(pdc -> pdc.set(pdcReserve(), PersistentDataType.INTEGER, v));
     }
 }

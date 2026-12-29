@@ -27,10 +27,10 @@ public final class RecoilService {
         public long lastShotMs;
     }
 
-    private final Map<Integer, State> states = new HashMap<>();
+    private final Map<java.util.UUID, State> states = new HashMap<>();
 
     private State state(Player p) {
-        return states.computeIfAbsent(p.getEntityId(), k -> new State());
+        return states.computeIfAbsent(p.getUniqueId(), k -> new State());
     }
 
     /** Aplica un disparo: incrementa kick visual y dispersion mecanica. */
@@ -53,8 +53,9 @@ public final class RecoilService {
 
     /** Llamado cada tick por el scheduler: recuperacion progresiva. */
     public void tick() {
-        for (Map.Entry<Integer, State> e : states.entrySet()) {
-            Player p = org.bukkit.Bukkit.getPlayer(e.getKey());
+        // Iterar sobre una copia para poder eliminar entradas de forma segura.
+        for (Map.Entry<java.util.UUID, State> e : new HashMap<>(states).entrySet()) {
+            Player p = org.bukkit.Bukkit.getPlayer(e.getKey()); // UUID -> jugador online
             if (p == null || !p.isOnline()) { states.remove(e.getKey()); continue; }
             State s = e.getValue();
             WeaponDefinition def = pluginDef(p);
