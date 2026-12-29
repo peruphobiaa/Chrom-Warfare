@@ -1,0 +1,52 @@
+# ============================================================
+#  CHROM WARFARE - config.yml
+#  Compatibilidad con resource packs estilo TACZ (namespace tacz)
+# ============================================================
+
+# Mecanismo de animacion usado para activar minecraft:using_item y
+# la propiedad minecraft:crossbow/pull del item model definition.
+#
+#   real-use  : (RECOMENDADO, 100% API vanilla-compatible)
+#               El arma es un CROSSBOW. El jugador mantiene pulsado el
+#               boton derecho; el CLIENTE entra solo en estado "using"
+#               y su reloj de progreso (0.0 -> 1.0) recorre los 24
+#               modelos r0..r23 definidos en assets/tacz/items/ak47.json.
+#               El servidor NUNCA escribe crossbow/pull: solo observa,
+#               sincroniza acciones (sonidos/municion) contra el
+#               progreso estimado y cancela la mecancia vanilla de
+#               disparo de flechas.
+#
+#   packet      : (EXPERIMENTAL - requiere validacion con cliente real)
+#               Ademas del modo real-use, envia actualizaciones de
+#               entity-data para reiniciar/sincronizar el contador de
+#               uso desde el servidor. NO ACTIVAR hasta verificar con
+#               /cw animtest que el cliente renderiza los umbrales.
+animation-mode: real-use
+
+# Duracion de uso del crossbow en ticks. Vanilla = 25.
+# Con 25 ticks, cada umbral r_n ~= 1 tick: 0.0000(r0), 0.0417(r1),
+# 0.0833(r2) ... 0.9583(r23). Cambiarlo desalinea los umbrales del
+# resource pack respecto a las franjas configuradas por arma.
+use-duration-ticks: 25
+
+# Cuanto dura (ms aprox) mantener el "uso" activo para que el progreso
+# llegue al final (estado charged / r23). En real-use esto lo decide
+# el cliente; aqui solo se usa para estimaciones y timeouts.
+max-use-timeout-ms: 4000
+
+# Sonidos:
+#   events  : dejar que el cliente dispare item.crossbow.* remapeados
+#             por el pack (shoot/magout/magin/bolt via sounds.json).
+#   custom  : reproducir explicitamente tacz:shoot etc. por id String.
+#   both    : eventos + explicitos (puede duplicar; usar solo si el
+#             pack no cubre un evento).
+sound-mode: events
+
+# Broadcast de efectos visuales (particulas/animaciones) a terceros.
+animation-broadcast: viewers   # self | viewers
+
+debug: false
+
+# ------------------------------------------------------------
+# Definiciones de armas: cada archivo en /weapons/*.yml
+# ------------------------------------------------------------

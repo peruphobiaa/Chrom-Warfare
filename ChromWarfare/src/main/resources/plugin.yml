@@ -1,0 +1,21 @@
+name: ChromWarfare
+version: 1.0.0
+main: dev.chromwarfare.ChromWarfarePlugin
+api-version: '26.3'
+description: Weapon framework compatible with TACZ-style resource packs (using_item / crossbow/pull model selection).
+author: ChromWarfare
+
+commands:
+  chromwarfare:
+    description: Chrom Warfare admin/command interface.
+    usage: /cw <give|reload|info|animtest|help>
+    aliases: [cw]
+    permission: chromwarfare.use
+
+permissions:
+  chromwarfare.use:
+    description: Base access to Chrom Warfare commands.
+    default: op
+  chromwarfare.admin:
+    description: Reload and debug commands.
+    default: op

@@ -1,0 +1,104 @@
+# ============================================================
+#  AK-47 (referencia TACZ) - weapons/ak47.yml
+#
+#  El resource pack define en assets/tacz/items/ak47.json la
+#  seleccion de modelos mediante:
+#     minecraft:display_context   -> ak47.json vs ak47_3p.json
+#     minecraft:using_item        -> reposo vs secuencia r0..r23
+#     minecraft:crossbow/pull     -> umbral n/24 que elige ak47_r{n}.json
+#     minecraft:charge_type       -> ak47_charged(.json/_3p.json)
+#
+#  Los 24 estados NO son 24 animaciones independientes: son franjas
+#  del progreso [0,1] del reloj de uso del cliente. Este archivo
+#  mapea CADA ACCION del plugin a una franja de ese progreso, sin
+#  reasignar estados arbitrariamente. Umbrales documentados:
+#    r0=0.0000 r1=0.0417 r2=0.0833 r3=0.1250 r4=0.1667 r5=0.2083
+#    r6=0.2500 r7=0.2917 r8=0.3333 r9=0.3750 r10=0.4167 r11=0.4583
+#    r12=0.5000 r13=0.5417 r14=0.5833 r15=0.6250 r16=0.6667 r17=0.7083
+#    r18=0.7500 r19=0.7917 r20=0.8333 r21=0.8750 r22=0.9167 r23=0.9583
+# ============================================================
+
+id: ak47
+display-name: "&cAK-47"
+item-model: "tacz:ak47"          # componente minecraft:item_model
+base-material: CROSSBOW           # UNICO material whose property crossbow/pull existe
+slot-id: primary                  # identificador logico del arma
+
+ammo:
+  name: "7.62x39mm"
+  magazine-size: 30
+  reserve-default: 120
+  # proyectil usado como "bala consumida" visual dentro del item
+  charged-projectile: ARROW
+
+damage:
+  base: 7.0
+  headshot-multiplier: 2.5
+  falloff-start: 25.0             # bloques donde empieza caida
+  falloff-end: 80.0
+  falloff-min: 0.35               # multiplicador minimo al final
+
+fire-rate:
+  mode: auto                      # auto | semi
+  shots-per-second: 10.0
+  burst-cooldown-ms: 180
+
+# --- Franjas de animacion sobre el progreso crossbow/pull [0,1] ---
+# Cada accion ocupa una franja continua; el plugin dispara efectos al
+# CRUZAR los umbrales (no al empezar cada estado). La suma debe ser 1.0.
+animation:
+  rest:      { from: 0.0000, to: 0.0417 }   # r0-r1  : reposo/cerrojo cerrado
+  mag-out:   { from: 0.0833, to: 0.3333 }   # r2-r8  : extraccion cargador
+  mag-in:    { from: 0.3750, to: 0.5833 }   # r9-r14 : insercion cargador
+  bolt:      { from: 0.6250, to: 0.8333 }   # r15-r20: manipulacion cerrojo
+  ready:     { from: 0.8750, to: 0.9583 }   # r21-r23: listo / charged
+  fire-kick: { from: 0.9583, to: 1.0000 }   # golpe de cerrojo al disparar
+
+reload:
+  total-ms: 2400                  # duracion objetivo de la recarga completa
+  # sub-tiempos derivados de las franjas (mag-out+mag-in+bolt ~ progreso)
+  mag-out-ms: 700
+  mag-in-ms: 700
+  bolt-ms: 700
+  cancel-on-release: true         # soltar RMB interrumpe y vuelve a reposo
+
+sounds:
+  # eventos vanilla remapeados por el pack (sound-mode: events)
+  shoot-event: ITEM_CROSSBOW_SHOOT            # -> tacz:shoot
+  mag-out-event: ITEM_CROSSBOW_LOADING_START  # -> tacz:magout
+  mag-in-event: ITEM_CROSSBOW_LOADING_MIDDLE  # -> tacz:magin
+  bolt-event: ITEM_CROSSBOW_LOADING_END       # -> tacz:bolt
+  quick-charge-events: [ITEM_CROSSBOW_QUICK_CHARGE_1, ITEM_CROSSBOW_QUICK_CHARGE_2, ITEM_CROSSBOW_QUICK_CHARGE_3]
+  # ids personalizados directos (sound-mode: custom)
+  shoot-custom: "tacz:shoot"
+  mag-out-custom: "tacz:magout"
+  mag-in-custom: "tacz:magin"
+  bolt-custom: "tacz:bolt"
+  volume: 1.0
+  pitch: 1.0
+
+recoil:
+  visual:
+    enabled: true
+    kick-back: 0.06               # desplazamiento atras (estimado client-side via knockback propio)
+    kick-up: 0.9                  # grados de elevacion por disparo
+    recovery-speed: 4.5           # grados recuperados por tick hacia la posicion base
+    pattern: [0.0, 0.35, -0.25, 0.5, -0.4, 0.2, -0.15, 0.1]  # offsets laterales (grados), ciclico
+  mechanical:
+    enabled: true
+    base-spread-deg: 0.6          # dispersion minima
+    per-shot-spread-deg: 0.55     # anadido por disparo consecutivo
+    max-spread-deg: 4.5
+    spread-recovery-deg-per-tick: 0.18
+    moving-spread-multiplier: 2.2
+    accuracy-penalty-duration-ticks: 20   # slowness leve = perdida temporal de precision
+
+tracer:
+  enabled: true
+  color: "#FFAA33"                # RGB trazadora
+  size: 0.9
+  duration-ticks: 3               # persistencia visual aproximada
+  step-blocks: 0.6                # separacion entre particulas (menor = mas denso/rendimiento)
+  muzzle-offset: 0.55             # distancia del ojo hacia el "canon" aprox.
+  right-offset: 0.18              # desplazamiento lateral del canon
+  down-offset: 0.12               # desplazamiento vertical del canon
