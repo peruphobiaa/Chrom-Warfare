@@ -65,6 +65,24 @@ public final class SoundBridge {
     }
 
     private static Sound sound(String name, Sound fallback) {
-        try { return Sound.valueOf(name); } catch (IllegalArgumentException e) { return fallback; }
+        if (name == null || name.isBlank()) return fallback;
+        // Sound.valueOf(String) esta deprecado y marcado para remocion en Paper 26.x.
+        // Ruta no-deprecada: resolver por NamespacedKey en el Registry de sonidos.
+        try {
+            org.bukkit.NamespacedKey key = org.bukkit.NamespacedKey.fromString(name.toLowerCase(java.util.Locale.ROOT));
+            if (key != null) {
+                Sound s = org.bukkit.Registry.SOUNDS.get(key);
+                if (s != null) return s;
+            }
+        } catch (Exception ignored) { /* cae al filtro por nombre */ }
+        // "ITEM_CROSSBOW_SHOOT" -> "minecraft:item_crossbow_shoot"; soporta keys con namespace.
+        String raw = name.contains(":") ? name : "minecraft:" + name.toLowerCase(java.util.Locale.ROOT);
+        Sound matched = org.bukkit.Registry.SOUNDS.stream()
+                .filter(s -> {
+                    net.kyori.adventure.key.Key k = s.key(); // no-deprecado (Sound$Type#key)
+                    return k.value().equalsIgnoreCase(raw);  // "namespace:path"
+                })
+                .findFirst().orElse(null);
+        return matched != null ? matched : fallback;
     }
 }
